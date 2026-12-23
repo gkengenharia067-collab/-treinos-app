@@ -11,6 +11,7 @@ import { Evolucao } from '@/pages/Evolucao'
 import { Login } from '@/pages/Login'
 import { MedidasNova } from '@/pages/MedidasNova'
 import { Perfil } from '@/pages/Perfil'
+import { Planos } from '@/pages/Planos'
 import { Privacidade } from '@/pages/Privacidade'
 import { RedefinirSenha } from '@/pages/RedefinirSenha'
 import { SugerirExercicio } from '@/pages/SugerirExercicio'
@@ -38,6 +39,7 @@ export default function App() {
               <Route path="/evolucao" element={<Evolucao />} />
               <Route path="/medidas/nova" element={<MedidasNova />} />
               <Route path="/perfil" element={<Perfil />} />
+              <Route path="/planos" element={<Planos />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/sugerir-exercicio" element={<SugerirExercicio />} />
             </Route>

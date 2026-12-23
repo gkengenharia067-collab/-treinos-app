@@ -40,6 +40,7 @@ src/
    - `supabase/migrations/0012_termos.sql` (idempotente)
    - `supabase/migrations/0013_roles_admin.sql` (idempotente)
    - `supabase/migrations/0014_apagar_conta.sql` (idempotente)
+   - `supabase/migrations/0015_pagamentos_prep.sql` (idempotente, preparação pagamentos)
 
    (ou use o CLI: `supabase db push` com os arquivos em `supabase/migrations`)
 
@@ -91,6 +92,13 @@ Rotas públicas no app:
 - `/aviso-saude` — Aviso de Saúde (versão 1.0)
 
 O aceite (data/hora + versão) é registrado no cadastro (`usuario.termos_aceitos_em`, `usuario.versao_termos`, `usuario.privacidade_aceita_em`).
+
+## Planos / Pagamentos (preparação)
+
+- Página `/planos` criada (estrutura com Free/Premium e botão "Assinar" desabilitado / "Em breve"). **Sem integração de gateway nesta fase.**
+- Tabela `public.assinatura` criada (preparação) com RLS de leitura apenas pelo próprio usuário; escrita prevista para backend/webhook com service role.
+- **Gateway pretendido (a definir):** AbacatePay (Pix/cartão no Brasil) ou Stripe (cartão internacional). Decisão final na fase de monetização.
+- **Fluxo futuro (resumo):** usuário clica "Assinar" → backend cria checkout no gateway → gateway confirma via webhook → backend atualiza `assinatura` e `usuario.role/plano` → app libera recursos premium. Até lá, nenhum recurso é bloqueado.
 
 ## Privacidade e dados (LGPD)
 
