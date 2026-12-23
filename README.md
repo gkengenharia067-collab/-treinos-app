@@ -59,6 +59,7 @@ src/
 VITE_SUPABASE_URL=https://SEU_PROJETO.supabase.co
 VITE_SUPABASE_ANON_KEY=SUA_ANON_KEY
 VITE_APP_ACCESS_PASSWORD=SUA_SENHA_DE_ACESSO
+VITE_TURNSTILE_SITEKEY=SUA_SITE_KEY_TURNSTILE
 ```
 
 > O bucket `avatares` e suas policies são criados na migration `0001`.
@@ -80,7 +81,7 @@ Build de produção: `npm run build` · Lint: `npm run lint`.
 ## Deploy na Vercel
 
 1. Importe o repositório na Vercel (framework **Vite**).
-2. Defina as variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_APP_ACCESS_PASSWORD` em **Settings → Environment Variables**.
+2. Defina as variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY`, `VITE_APP_ACCESS_PASSWORD` e `VITE_TURNSTILE_SITEKEY` em **Settings → Environment Variables**.
 3. Build command `npm run build`, output `dist`.
 
 ## Páginas legais (LGPD)
@@ -92,6 +93,17 @@ Rotas públicas no app:
 - `/aviso-saude` — Aviso de Saúde (versão 1.0)
 
 O aceite (data/hora + versão) é registrado no cadastro (`usuario.termos_aceitos_em`, `usuario.versao_termos`, `usuario.privacidade_aceita_em`).
+
+## Anti-bot (Cloudflare Turnstile)
+
+- Integração no **Login** e **Cadastro** via `VITE_TURNSTILE_SITEKEY` (widget Cloudflare Turnstile).
+- Se `VITE_TURNSTILE_SITEKEY` não estiver definida, o widget não aparece e o fluxo **não trava** (padrão do `AccessGate`, bom para dev local).
+- **Configuração:**
+  1. Crie uma conta em <https://dash.cloudflare.com/> → **Turnstile** → “Add widget”.
+  2. Domínios: `treinos-app-eight.vercel.app` (e `localhost` para dev).
+  3. Copie a **Site Key** para `VITE_TURNSTILE_SITEKEY` (no `.env` local e nas Environment Variables da Vercel).
+  4. Guarde a **Secret Key** apenas no backend (nunca no frontend/Git).
+- **Limitação:** a validação atual é de frontend (token presente). A validação completa/segura deve ser feita no backend (ex.: Supabase Edge Function) verificando o token com a Secret Key antes de aceitar cadastro/login.
 
 ## Planos / Pagamentos (preparação)
 

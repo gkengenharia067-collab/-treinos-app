@@ -3,6 +3,7 @@ import { Dumbbell, Loader2, LogIn } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { PasswordInput } from '@/components/password-input'
+import { TurnstileWidget, turnstileEnabled } from '@/components/TurnstileWidget'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Input } from '@/components/ui/input'
@@ -20,6 +21,7 @@ export function Login() {
   const [modoReset, setModoReset] = useState(false)
   const [emailReset, setEmailReset] = useState('')
   const [enviandoReset, setEnviandoReset] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   if (!configurado) {
     return (
@@ -49,6 +51,10 @@ export function Login() {
 
   async function onSubmit(e: React.FormEvent) {
     e.preventDefault()
+    if (turnstileEnabled && !turnstileToken) {
+      toast.error('Confirme a verificação de segurança antes de entrar.')
+      return
+    }
     setEnviando(true)
     try {
       await entrar(email, senha)
@@ -130,7 +136,8 @@ export function Login() {
                 placeholder="••••••••"
               />
             </div>
-            <Button type="submit" className="w-full" disabled={enviando}>
+            <TurnstileWidget onToken={setTurnstileToken} />
+            <Button type="submit" className="w-full" disabled={enviando || (turnstileEnabled && !turnstileToken)}>
               {enviando ? <Loader2 className="h-4 w-4 animate-spin" /> : <LogIn className="h-4 w-4" />}
               Entrar
             </Button>

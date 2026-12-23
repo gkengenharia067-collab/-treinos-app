@@ -10,6 +10,7 @@ import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { Progress } from '@/components/ui/progress'
 import { PasswordInput } from '@/components/password-input'
+import { TurnstileWidget, turnstileEnabled } from '@/components/TurnstileWidget'
 import { useAuth } from '@/context/auth'
 import {
   DIAS_DISPONIVEIS,
@@ -79,6 +80,7 @@ export function Cadastro() {
   const [restricoes, setRestricoes] = useState<Restricao[]>([])
   const [enviando, setEnviando] = useState(false)
   const [confirmarEmail, setConfirmarEmail] = useState(false)
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
 
   useEffect(() => {
     try {
@@ -115,7 +117,11 @@ export function Cadastro() {
     }
   }, [usuario, perfil])
 
-  const podeSeguir = useMemo(() => validarPasso(passo, dados, Boolean(usuario)), [passo, dados, usuario])
+  const podeSeguir = useMemo(() => {
+    const base = validarPasso(passo, dados, Boolean(usuario))
+    if (passo === 0 && !usuario && turnstileEnabled && !turnstileToken) return false
+    return base
+  }, [passo, dados, usuario, turnstileToken])
   const divisao = useMemo(() => divisaoPorDias(dados.dias), [dados.dias])
   const totalPassos = PASSOS.length
 
@@ -134,6 +140,10 @@ export function Cadastro() {
   async function finalizar() {
     if (!isSupabaseConfigured) {
       toast.error('Supabase não configurado.')
+      return
+    }
+    if (!usuario && turnstileEnabled && !turnstileToken) {
+      toast.error('Confirme a verifica??o de seguran?a antes de criar a conta.')
       return
     }
     setEnviando(true)
@@ -249,7 +259,7 @@ export function Cadastro() {
             <CardDescription>{descricaoDoPasso(passo)}</CardDescription>
           </CardHeader>
           <CardContent className="space-y-5">
-            {passo === 0 && <PassoConta dados={dados} atualizar={atualizar} jaLogado={Boolean(usuario)} />}
+            {passo === 0 && <PassoConta dados={dados} atualizar={atualizar} jaLogado={Boolean(usuario)} onTurnstileToken={setTurnstileToken} />}
             {passo === 1 && <PassoMedidas dados={dados} atualizar={atualizar} />}
             {passo === 2 && (
               <GradeOpcoes
@@ -417,10 +427,12 @@ function PassoConta({
   dados,
   atualizar,
   jaLogado,
+  onTurnstileToken,
 }: {
   dados: WizardData
   atualizar: (patch: Partial<WizardData>) => void
   jaLogado: boolean
+  onTurnstileToken: (token: string | null) => void
 }) {
   return (
     <div className="space-y-4">
@@ -509,6 +521,8 @@ function PassoConta({
           <p className="text-xs text-muted-foreground">
             Ao finalizar, criaremos sua conta no Supabase Auth. Se a confirma??o por e-mail estiver ativa, voc? receber? um link.
           </p>
+          <TurnstileWidget onToken={onTurnstileToken} />
+          {turnstileEnabled && <p className="text-xs text-muted-foreground">Verifica??o anti-bot (Cloudflare Turnstile).</p>}
         </div>
       )}
     </div>
