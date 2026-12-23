@@ -1,8 +1,9 @@
-﻿import { Dumbbell, LayoutDashboard, LogOut, Shield, Sparkles, TrendingUp, UserRound } from 'lucide-react'
+﻿import { Dumbbell, HelpCircle, LayoutDashboard, LogOut, Shield, Sparkles, TrendingUp, UserRound } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Separator } from '@/components/ui/separator'
+import { SupportFloatingButton } from '@/components/SupportButton'
 import { useAuth } from '@/context/auth'
 import { cn } from '@/lib/utils'
 
@@ -21,6 +22,7 @@ export function AppShell() {
     { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
     { to: '/treinos', label: 'Treinos', icon: Dumbbell },
     { to: '/evolucao', label: 'Evolução', icon: TrendingUp },
+    { to: '/ajuda', label: 'Ajuda', icon: HelpCircle },
     ...(isPersonal ? [{ to: '/sugerir-exercicio', label: 'Sugerir exercício', icon: Sparkles }] : []),
     ...(isAdmin ? [{ to: '/admin', label: 'Área Admin', icon: Shield }] : []),
     { to: '/perfil', label: 'Perfil', icon: UserRound },
@@ -112,6 +114,7 @@ export function AppShell() {
           </NavLink>
         ))}
       </nav>
+      <SupportFloatingButton />
     </div>
   )
 }

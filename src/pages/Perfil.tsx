@@ -20,6 +20,7 @@ import {
   divisaoPorDias,
 } from '@/lib/constants'
 import { useNavigate } from 'react-router-dom'
+import { SupportLinks } from '@/components/SupportButton'
 import {
   carregarCatalogo,
   carregarPreferencia,
@@ -514,6 +515,17 @@ export function Perfil() {
               Você ainda não definiu suas preferências de treino.
             </p>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Suporte</CardTitle>
+          <CardDescription>Precisa de ajuda? Fale com a gente.</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-2">
+          <p className="text-sm text-muted-foreground">Tire d?vidas ou reporte um problema.</p>
+          <SupportLinks />
         </CardContent>
       </Card>
 

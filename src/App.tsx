@@ -4,6 +4,7 @@ import { AccessGate } from '@/components/AccessGate'
 import { RequireAuth } from '@/components/RequireAuth'
 import { AuthProvider } from '@/context/auth'
 import { Admin } from '@/pages/Admin'
+import { Ajuda } from '@/pages/Ajuda'
 import { AvisoSaude } from '@/pages/AvisoSaude'
 import { Cadastro } from '@/pages/Cadastro'
 import { Dashboard } from '@/pages/Dashboard'
@@ -40,6 +41,7 @@ export default function App() {
               <Route path="/medidas/nova" element={<MedidasNova />} />
               <Route path="/perfil" element={<Perfil />} />
               <Route path="/planos" element={<Planos />} />
+              <Route path="/ajuda" element={<Ajuda />} />
               <Route path="/admin" element={<Admin />} />
               <Route path="/sugerir-exercicio" element={<SugerirExercicio />} />
             </Route>

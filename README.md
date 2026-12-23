@@ -94,6 +94,12 @@ Rotas públicas no app:
 
 O aceite (data/hora + versão) é registrado no cadastro (`usuario.termos_aceitos_em`, `usuario.versao_termos`, `usuario.privacidade_aceita_em`).
 
+## Suporte / Ajuda
+
+- Página `/ajuda` com FAQ.
+- Botão flutuante de suporte (WhatsApp) e links de suporte em **Perfil**.
+- Configuração por env (Vercel / `.env`): `VITE_SUPORTE_EMAIL` e `VITE_SUPORTE_WHATSAPP` (somente dígitos com DDI, ex.: `5511999999999`).
+
 ## Anti-bot (Cloudflare Turnstile)
 
 - Integração no **Login** e **Cadastro** via `VITE_TURNSTILE_SITEKEY` (widget Cloudflare Turnstile).
