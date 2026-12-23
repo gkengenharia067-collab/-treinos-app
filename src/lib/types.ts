@@ -6,6 +6,8 @@ export type Nivel = 'iniciante' | 'intermediario' | 'avancado'
 export type TipoExercicio = 'forca' | 'mobilidade' | 'estabilidade' | 'aquecimento'
 export type MetodoProgressao = 'linear' | 'double_progression' | 'rpe'
 export type StatusTreino = 'ativo' | 'arquivado'
+export type Role = 'admin' | 'personal' | 'premium' | 'free'
+export type StatusSugestao = 'pendente' | 'aprovado' | 'rejeitado'
 
 export interface Usuario {
   id: string
@@ -16,6 +18,10 @@ export interface Usuario {
   sexo?: Sexo | null
   altura_cm?: number | null
   plano: Plano
+  role?: Role
+  termos_aceitos_em?: string | null
+  versao_termos?: string | null
+  privacidade_aceita_em?: string | null
   avatar_url?: string | null
   criado_em: string
 }
@@ -153,4 +159,17 @@ export interface TreinoCompleto extends Treino {
 
 export interface SessaoTreinoCompleta extends SessaoTreino {
   exercicios: SessaoExercicioCompleta[]
+}
+
+export interface ExercicioSugestao {
+  id: string
+  usuario_id: string
+  nome: string
+  grupo_muscular: string
+  equipamentos: string[]
+  descricao?: string | null
+  status: StatusSugestao
+  criado_em: string
+  revisado_por?: string | null
+  revisado_em?: string | null
 }

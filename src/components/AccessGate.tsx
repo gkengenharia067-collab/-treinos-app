@@ -1,4 +1,4 @@
-import { useState, type FormEvent, type ReactNode } from 'react'
+﻿import { useState, type FormEvent, type ReactNode } from 'react'
 import { Lock } from 'lucide-react'
 import { PasswordInput } from '@/components/password-input'
 import { Button } from '@/components/ui/button'
@@ -75,6 +75,13 @@ export function AccessGate({ children }: { children: ReactNode }) {
               Entrar
             </Button>
           </form>
+          <p className="mt-4 text-center text-xs text-muted-foreground">
+            <a href="/termos" className="underline-offset-4 hover:underline">Termos</a>
+            {' · '}
+            <a href="/privacidade" className="underline-offset-4 hover:underline">Privacidade</a>
+            {' · '}
+            <a href="/aviso-saude" className="underline-offset-4 hover:underline">Aviso de saúde</a>
+          </p>
         </CardContent>
       </Card>
     </div>

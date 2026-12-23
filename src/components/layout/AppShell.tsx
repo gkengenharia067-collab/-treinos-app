@@ -1,4 +1,4 @@
-import { Dumbbell, LayoutDashboard, LogOut, TrendingUp, UserRound } from 'lucide-react'
+﻿import { Dumbbell, LayoutDashboard, LogOut, Shield, Sparkles, TrendingUp, UserRound } from 'lucide-react'
 import { NavLink, Outlet, useNavigate } from 'react-router-dom'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
@@ -6,16 +6,25 @@ import { Separator } from '@/components/ui/separator'
 import { useAuth } from '@/context/auth'
 import { cn } from '@/lib/utils'
 
-const NAV = [
-  { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
-  { to: '/treinos', label: 'Treinos', icon: Dumbbell },
-  { to: '/evolucao', label: 'Evolução', icon: TrendingUp },
-  { to: '/perfil', label: 'Perfil', icon: UserRound },
-]
+const ROLE_LABEL: Record<string, string> = {
+  admin: 'Admin',
+  personal: 'Personal',
+  premium: 'Premium',
+  free: 'Free',
+}
 
 export function AppShell() {
-  const { perfil, sair } = useAuth()
+  const { perfil, sair, isAdmin, isPersonal, role } = useAuth()
   const navigate = useNavigate()
+
+  const nav = [
+    { to: '/dashboard', label: 'Dashboard', icon: LayoutDashboard },
+    { to: '/treinos', label: 'Treinos', icon: Dumbbell },
+    { to: '/evolucao', label: 'Evolução', icon: TrendingUp },
+    ...(isPersonal ? [{ to: '/sugerir-exercicio', label: 'Sugerir exercício', icon: Sparkles }] : []),
+    ...(isAdmin ? [{ to: '/admin', label: 'Área Admin', icon: Shield }] : []),
+    { to: '/perfil', label: 'Perfil', icon: UserRound },
+  ]
 
   return (
     <div className="min-h-screen bg-background">
@@ -26,7 +35,7 @@ export function AppShell() {
         </div>
         <Separator />
         <nav className="flex-1 space-y-1 p-3">
-          {NAV.map((item) => (
+          {nav.map((item) => (
             <NavLink
               key={item.to}
               to={item.to}
@@ -51,8 +60,8 @@ export function AppShell() {
               <AvatarFallback className="text-xs">{(perfil?.nome ?? '?').slice(0, 2).toUpperCase()}</AvatarFallback>
             </Avatar>
             <div className="min-w-0 flex-1">
-              <p className="truncate text-sm font-medium">{perfil?.nome ?? 'Carregando…'}</p>
-              <p className="truncate text-xs text-muted-foreground">Plano pago</p>
+              <p className="truncate text-sm font-medium">{perfil?.nome ?? 'Carregando...'}</p>
+              <p className="truncate text-xs text-muted-foreground">{ROLE_LABEL[role] ?? 'Free'}</p>
             </div>
             <Button
               variant="ghost"
@@ -70,7 +79,6 @@ export function AppShell() {
         </div>
       </aside>
 
-      {/* Topo mobile */}
       <header className="sticky top-0 z-20 flex h-14 items-center justify-between border-b bg-background/90 px-4 backdrop-blur md:hidden">
         <div className="flex items-center gap-2 font-semibold">
           <Dumbbell className="h-5 w-5 text-primary" />
@@ -87,21 +95,20 @@ export function AppShell() {
         </div>
       </main>
 
-      {/* Navegação inferior mobile */}
       <nav className="fixed inset-x-0 bottom-0 z-30 flex h-14 items-center justify-around border-t bg-background/95 backdrop-blur md:hidden">
-        {NAV.map((item) => (
+        {nav.map((item) => (
           <NavLink
             key={item.to}
             to={item.to}
             className={({ isActive }) =>
               cn(
-                'flex flex-1 flex-col items-center gap-0.5 py-1 text-[11px] font-medium transition-colors',
+                'flex flex-1 flex-col items-center gap-0.5 py-1 text-[10px] font-medium transition-colors',
                 isActive ? 'text-primary' : 'text-muted-foreground',
               )
             }
           >
             <item.icon className="h-5 w-5" />
-            {item.label}
+            <span className="truncate max-w-[64px]">{item.label}</span>
           </NavLink>
         ))}
       </nav>

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import { Check, ChevronLeft, ChevronRight, Dumbbell, Loader2, MailCheck } from 'lucide-react'
-import { useNavigate } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
@@ -39,6 +39,7 @@ interface WizardData {
   nivel: Nivel | ''
   equipamentos: string[]
   restricoes: number[]
+  aceitouTermos: boolean
 }
 
 const DRAFT_KEY = 'treina_wizard_draft'
@@ -57,6 +58,7 @@ const dadosIniciais: WizardData = {
   nivel: '',
   equipamentos: [],
   restricoes: [],
+  aceitouTermos: false,
 }
 
 const PASSOS = ['Conta', 'Medidas', 'Objetivo', 'Dias', 'Nível', 'Equipamentos', 'Restrições']
@@ -113,7 +115,7 @@ export function Cadastro() {
     }
   }, [usuario, perfil])
 
-  const podeSeguir = useMemo(() => validarPasso(passo, dados), [passo, dados])
+  const podeSeguir = useMemo(() => validarPasso(passo, dados, Boolean(usuario)), [passo, dados, usuario])
   const divisao = useMemo(() => divisaoPorDias(dados.dias), [dados.dias])
   const totalPassos = PASSOS.length
 
@@ -153,6 +155,13 @@ export function Cadastro() {
         data_nasc: dados.dataNasc || null,
         sexo: (dados.sexo || null) as Sexo | null,
         altura_cm: dados.altura ? Number(dados.altura) : null,
+        ...(!usuario
+          ? {
+              termos_aceitos_em: new Date().toISOString(),
+              versao_termos: '1.0',
+              privacidade_aceita_em: new Date().toISOString(),
+            }
+          : {}),
       })
 
       if (!divisao) throw new Error('Selecione ao menos 1 dia de treino.')
@@ -383,13 +392,22 @@ export function Cadastro() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => navigate('/login')}
-          className="mx-auto block text-sm font-medium text-primary underline-offset-4 hover:underline focus:outline-none focus-visible:underline"
-        >
-          Já tem uma conta? Faça login
-        </button>
+        <div className="space-y-2 text-center">
+          <button
+            type="button"
+            onClick={() => navigate('/login')}
+            className="text-sm font-medium text-primary underline-offset-4 hover:underline focus:outline-none focus-visible:underline"
+          >
+            J? tem uma conta? Fa?a login
+          </button>
+          <p className="text-xs text-muted-foreground">
+            <Link to="/termos" className="underline-offset-4 hover:underline">Termos</Link>
+            {' ? '}
+            <Link to="/privacidade" className="underline-offset-4 hover:underline">Privacidade</Link>
+            {' ? '}
+            <Link to="/aviso-saude" className="underline-offset-4 hover:underline">Aviso de sa?de</Link>
+          </p>
+        </div>
       </div>
     </div>
   )
@@ -473,10 +491,25 @@ function PassoConta({
         </div>
       </div>
       {!jaLogado && (
-        <p className="text-xs text-muted-foreground">
-          Ao finalizar, criaremos sua conta no Supabase Auth. Se a confirmação por e-mail estiver ativa, você receberá um
-          link.
-        </p>
+        <div className="space-y-3">
+          <label className="flex cursor-pointer items-start gap-3 rounded-lg border p-3 text-sm">
+            <Checkbox
+              checked={dados.aceitouTermos}
+              onCheckedChange={(v) => atualizar({ aceitouTermos: v === true })}
+              className="mt-0.5"
+            />
+            <span className="text-muted-foreground">
+              Li e aceito os{' '}
+              <Link to="/termos" target="_blank" className="font-medium text-primary underline-offset-4 hover:underline">Termos de Uso</Link>, a{' '}
+              <Link to="/privacidade" target="_blank" className="font-medium text-primary underline-offset-4 hover:underline">Pol?tica de Privacidade</Link>{' '}
+              e o{' '}
+              <Link to="/aviso-saude" target="_blank" className="font-medium text-primary underline-offset-4 hover:underline">Aviso de Sa?de</Link>.
+            </span>
+          </label>
+          <p className="text-xs text-muted-foreground">
+            Ao finalizar, criaremos sua conta no Supabase Auth. Se a confirma??o por e-mail estiver ativa, voc? receber? um link.
+          </p>
+        </div>
       )}
     </div>
   )
@@ -551,11 +584,17 @@ function GradeOpcoes({
   )
 }
 
-function validarPasso(passo: number, d: WizardData): boolean {
+function validarPasso(passo: number, d: WizardData, jaLogado: boolean): boolean {
   switch (passo) {
     case 0:
       if (d.nome.trim().length < 2) return false
       if (!d.dataNasc || !d.sexo) return false
+      if (!jaLogado) {
+        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(d.email.trim())) return false
+        if (d.senha.length < 6) return false
+        if (d.senha !== d.confirmar) return false
+        if (!d.aceitouTermos) return false
+      }
       return true
     case 1:
       return Number(d.peso) > 0 && Number(d.altura) > 0

@@ -30,8 +30,15 @@ import { supabase } from '@/lib/supabase'
 import type { Nivel, Objetivo, PreferenciaTreino, Restricao, Sexo } from '@/lib/types'
 import { cn } from '@/lib/utils'
 
+const ROLE_BADGE: Record<string, { label: string; variant: 'default' | 'secondary' | 'success' | 'warning' }> = {
+  admin: { label: 'Admin', variant: 'warning' },
+  personal: { label: 'Personal', variant: 'default' },
+  premium: { label: 'Premium', variant: 'success' },
+  free: { label: 'Free', variant: 'secondary' },
+}
+
 export function Perfil() {
-  const { usuario, perfil, atualizarPerfil, refrescarPerfil } = useAuth()
+  const { usuario, perfil, role, atualizarPerfil, refrescarPerfil } = useAuth()
   const [pref, setPref] = useState<PreferenciaTreino | null>(null)
   const [restricoes, setRestricoes] = useState<Restricao[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -236,8 +243,8 @@ export function Perfil() {
           </div>
           <div className="ml-auto text-right text-sm">
             <p className="font-medium">{perfil?.email}</p>
-            <Badge variant="success" className="mt-1">
-              <ShieldCheck className="mr-1 h-3 w-3" /> Plano pago
+            <Badge variant={ROLE_BADGE[role]?.variant ?? 'secondary'} className="mt-1">
+              <ShieldCheck className="mr-1 h-3 w-3" /> {ROLE_BADGE[role]?.label ?? 'Free'}
             </Badge>
           </div>
         </CardContent>

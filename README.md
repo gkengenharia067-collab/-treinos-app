@@ -36,6 +36,9 @@ src/
    - `supabase/migrations/0008_mais_exercicios_casa.sql` (idempotente)
    - `supabase/migrations/0009_balanca_inteligente.sql` (idempotente)
    - `supabase/migrations/0010_imagens_exercicios.sql` (idempotente)
+   - `supabase/migrations/0011_mais_exercicios_por_grupo.sql` (idempotente)
+   - `supabase/migrations/0012_termos.sql` (idempotente)
+   - `supabase/migrations/0013_roles_admin.sql` (idempotente)
 
    (ou use o CLI: `supabase db push` com os arquivos em `supabase/migrations`)
 
@@ -77,6 +80,25 @@ Build de produção: `npm run build` · Lint: `npm run lint`.
 1. Importe o repositório na Vercel (framework **Vite**).
 2. Defina as variáveis `VITE_SUPABASE_URL`, `VITE_SUPABASE_ANON_KEY` e `VITE_APP_ACCESS_PASSWORD` em **Settings → Environment Variables**.
 3. Build command `npm run build`, output `dist`.
+
+## Páginas legais (LGPD)
+
+Rotas públicas no app:
+
+- `/termos` — Termos de Uso (versão 1.0)
+- `/privacidade` — Política de Privacidade (versão 1.0)
+- `/aviso-saude` — Aviso de Saúde (versão 1.0)
+
+O aceite (data/hora + versão) é registrado no cadastro (`usuario.termos_aceitos_em`, `usuario.versao_termos`, `usuario.privacidade_aceita_em`).
+
+## Redefinição de senha (Supabase Auth)
+
+No painel do Supabase (**Authentication → URL Configuration**), configure:
+
+- **Site URL:** `https://treinos-app-eight.vercel.app`
+- **Redirect URLs:** inclua `https://treinos-app-eight.vercel.app/**` (e `http://localhost:5173/**` para desenvolvimento)
+
+O fluxo do app usa `/redefinir-senha` como destino do link (`redirectTo = window.location.origin + '/redefinir-senha'`).
 
 ## Regras implementadas (Fase 1 / MVP)
 

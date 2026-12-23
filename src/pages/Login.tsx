@@ -1,4 +1,4 @@
-import { useState } from 'react'
+﻿import { useState } from 'react'
 import { Dumbbell, Loader2, LogIn } from 'lucide-react'
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom'
 import { toast } from 'sonner'
@@ -8,7 +8,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useAuth } from '@/context/auth'
-import { createSupabaseError } from '@/lib/supabase'
+import { createSupabaseError, supabase } from '@/lib/supabase'
 
 export function Login() {
   const { entrar, usuario, configurado } = useAuth()
@@ -17,6 +17,9 @@ export function Login() {
   const [email, setEmail] = useState('')
   const [senha, setSenha] = useState('')
   const [enviando, setEnviando] = useState(false)
+  const [modoReset, setModoReset] = useState(false)
+  const [emailReset, setEmailReset] = useState('')
+  const [enviandoReset, setEnviandoReset] = useState(false)
 
   if (!configurado) {
     return (
@@ -33,7 +36,7 @@ export function Login() {
               Crie um projeto no Supabase, rode as migrations de <code>supabase/migrations</code> e defina no arquivo{' '}
               <code>.env</code>:
             </p>
-            <pre className="rounded-md bg-muted p-3 text-xs">VITE_SUPABASE_URL=…&#10;VITE_SUPABASE_ANON_KEY=…</pre>
+            <pre className="rounded-md bg-muted p-3 text-xs">VITE_SUPABASE_URL=...&#10;VITE_SUPABASE_ANON_KEY=...</pre>
           </CardContent>
         </Card>
       </div>
@@ -54,6 +57,29 @@ export function Login() {
       toast.error(createSupabaseError(err))
     } finally {
       setEnviando(false)
+    }
+  }
+
+  async function enviarReset(e: React.FormEvent) {
+    e.preventDefault()
+    if (!supabase) return
+    const alvo = emailReset.trim() || email.trim()
+    if (!alvo) {
+      toast.error('Informe seu e-mail.')
+      return
+    }
+    setEnviandoReset(true)
+    try {
+      const { error } = await supabase.auth.resetPasswordForEmail(alvo, {
+        redirectTo: window.location.origin + '/redefinir-senha',
+      })
+      if (error) throw error
+      toast.success('Se o e-mail estiver cadastrado, enviamos um link para redefinir a senha.')
+      setModoReset(false)
+    } catch (err) {
+      toast.error(createSupabaseError(err))
+    } finally {
+      setEnviandoReset(false)
     }
   }
 
@@ -82,7 +108,19 @@ export function Login() {
               />
             </div>
             <div className="space-y-2">
-              <Label htmlFor="senha">Senha</Label>
+              <div className="flex items-center justify-between">
+                <Label htmlFor="senha">Senha</Label>
+                <button
+                  type="button"
+                  className="text-xs font-medium text-primary underline-offset-4 hover:underline"
+                  onClick={() => {
+                    setModoReset((v) => !v)
+                    setEmailReset((r) => r || email)
+                  }}
+                >
+                  Esqueci minha senha
+                </button>
+              </div>
               <PasswordInput
                 id="senha"
                 autoComplete="current-password"
@@ -97,11 +135,41 @@ export function Login() {
               Entrar
             </Button>
           </form>
+
+          {modoReset && (
+            <form onSubmit={(e) => void enviarReset(e)} className="mt-4 space-y-3 rounded-lg border bg-muted/30 p-3">
+              <p className="text-sm font-medium">Redefinir senha</p>
+              <p className="text-xs text-muted-foreground">Informe seu e-mail para receber o link de redefinição.</p>
+              <div className="space-y-2">
+                <Label htmlFor="email-reset">E-mail</Label>
+                <Input
+                  id="email-reset"
+                  type="email"
+                  autoComplete="email"
+                  value={emailReset}
+                  onChange={(e) => setEmailReset(e.target.value)}
+                  placeholder="voce@email.com"
+                />
+              </div>
+              <Button type="submit" variant="secondary" className="w-full" disabled={enviandoReset}>
+                {enviandoReset ? <Loader2 className="h-4 w-4 animate-spin" /> : null}
+                Enviar link
+              </Button>
+            </form>
+          )}
+
           <p className="mt-6 text-center text-sm text-muted-foreground">
             Ainda não tem conta?{' '}
             <Link to="/cadastro" className="font-medium text-primary underline-offset-4 hover:underline">
               Criar conta
             </Link>
+          </p>
+          <p className="mt-3 text-center text-xs text-muted-foreground">
+            <Link to="/termos" className="underline-offset-4 hover:underline">Termos</Link>
+            {' · '}
+            <Link to="/privacidade" className="underline-offset-4 hover:underline">Privacidade</Link>
+            {' · '}
+            <Link to="/aviso-saude" className="underline-offset-4 hover:underline">Aviso de saúde</Link>
           </p>
         </CardContent>
       </Card>

@@ -1,10 +1,13 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { createSupabaseError, isSupabaseConfigured, supabase } from '@/lib/supabase'
-import type { Usuario } from '@/lib/types'
+import type { Role, Usuario } from '@/lib/types'
 
 interface AuthContextValue {
   usuario: { id: string; email?: string } | null
   perfil: Usuario | null
+  role: Role
+  isAdmin: boolean
+  isPersonal: boolean
   carregando: boolean
   configurado: boolean
   entrar: (email: string, senha: string) => Promise<void>
@@ -113,10 +116,15 @@ export function AuthProvider({ children }: { children: ReactNode }) {
     [usuario],
   )
 
+  const role: Role = (perfil?.role as Role | undefined) ?? 'free'
+
   const value = useMemo<AuthContextValue>(
     () => ({
       usuario,
       perfil,
+      role,
+      isAdmin: role === 'admin',
+      isPersonal: role === 'personal' || role === 'admin',
       carregando,
       configurado: isSupabaseConfigured,
       entrar,
@@ -125,7 +133,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       atualizarPerfil,
       refrescarPerfil,
     }),
-    [usuario, perfil, carregando, entrar, registrar, sair, atualizarPerfil, refrescarPerfil],
+    [usuario, perfil, role, carregando, entrar, registrar, sair, atualizarPerfil, refrescarPerfil],
   )
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
