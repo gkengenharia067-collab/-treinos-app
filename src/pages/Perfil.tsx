@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Camera, Check, KeyRound, Loader2, RefreshCw, ShieldCheck, Sparkles } from 'lucide-react'
+import { Camera, Check, Download, KeyRound, Loader2, RefreshCw, ShieldCheck, Sparkles, Trash2 } from 'lucide-react'
 import { toast } from 'sonner'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -19,10 +19,14 @@ import {
   SPLIT_POR_DIAS,
   divisaoPorDias,
 } from '@/lib/constants'
+import { useNavigate } from 'react-router-dom'
 import {
   carregarCatalogo,
   carregarPreferencia,
   gerarTreino,
+  listarDobras,
+  listarExecucoesDetalhadas,
+  listarMedidas,
   listarTreinosCompletos,
   salvarPreferencia,
 } from '@/lib/data'
@@ -38,7 +42,8 @@ const ROLE_BADGE: Record<string, { label: string; variant: 'default' | 'secondar
 }
 
 export function Perfil() {
-  const { usuario, perfil, role, atualizarPerfil, refrescarPerfil } = useAuth()
+  const { usuario, perfil, role, atualizarPerfil, refrescarPerfil, sair } = useAuth()
+  const navigate = useNavigate()
   const [pref, setPref] = useState<PreferenciaTreino | null>(null)
   const [restricoes, setRestricoes] = useState<Restricao[]>([])
   const [carregando, setCarregando] = useState(true)
@@ -46,6 +51,9 @@ export function Perfil() {
   const [salvandoPref, setSalvandoPref] = useState(false)
   const [enviandoSenha, setEnviandoSenha] = useState(false)
   const [subindoAvatar, setSubindoAvatar] = useState(false)
+  const [exportando, setExportando] = useState(false)
+  const [apagando, setApagando] = useState(false)
+  const [confirmacaoApagar, setConfirmacaoApagar] = useState('')
   const fileRef = useRef<HTMLInputElement>(null)
 
   const [pessoal, setPessoal] = useState({
@@ -196,6 +204,65 @@ export function Perfil() {
       toast.error(err instanceof Error ? err.message : 'Falha ao enviar e-mail')
     } finally {
       setEnviandoSenha(false)
+    }
+  }
+
+  async function baixarMeusDados() {
+    if (!usuario || !supabase) return
+    setExportando(true)
+    try {
+      const [preferencia, treinos, execucoes, medidas, dobras, sugestoes] = await Promise.all([
+        carregarPreferencia(usuario.id),
+        listarTreinosCompletos(usuario.id),
+        listarExecucoesDetalhadas(usuario.id),
+        listarMedidas(usuario.id),
+        listarDobras(usuario.id),
+        supabase.from('exercicio_sugestao').select('*').eq('usuario_id', usuario.id),
+      ])
+      const payload = {
+        exportado_em: new Date().toISOString(),
+        usuario: perfil,
+        preferencia_treino: preferencia,
+        treinos,
+        execucoes,
+        medidas,
+        dobras_cutaneas: dobras,
+        sugestoes_exercicio: sugestoes.data ?? [],
+      }
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' })
+      const url = URL.createObjectURL(blob)
+      const a = document.createElement('a')
+      a.href = url
+      a.download = `treina-plus-meus-dados-${new Date().toISOString().slice(0, 10)}.json`
+      document.body.appendChild(a)
+      a.click()
+      a.remove()
+      URL.revokeObjectURL(url)
+      toast.success('Dados exportados.')
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Falha ao exportar dados')
+    } finally {
+      setExportando(false)
+    }
+  }
+
+  async function apagarMinhaConta() {
+    if (!supabase) return
+    if (confirmacaoApagar !== 'APAGAR') {
+      toast.error('Digite APAGAR para confirmar.')
+      return
+    }
+    setApagando(true)
+    try {
+      const { error } = await supabase.rpc('apagar_minha_conta')
+      if (error) throw error
+      toast.success('Seus dados do app foram apagados.')
+      await sair()
+      navigate('/login', { replace: true })
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : 'Falha ao apagar conta')
+    } finally {
+      setApagando(false)
     }
   }
 
@@ -447,6 +514,45 @@ export function Perfil() {
               Você ainda não definiu suas preferências de treino.
             </p>
           )}
+        </CardContent>
+      </Card>
+
+      <Card>
+        <CardHeader>
+          <CardTitle className="text-base">Privacidade e dados</CardTitle>
+          <CardDescription>Exporte ou apague seus dados pessoais (LGPD).</CardDescription>
+        </CardHeader>
+        <CardContent className="space-y-4">
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
+            <div>
+              <p className="text-sm font-medium">Baixar meus dados</p>
+              <p className="text-xs text-muted-foreground">Gera um arquivo JSON com seu perfil, prefer?ncias, treinos, execu??es, medidas e dobras.</p>
+            </div>
+            <Button variant="outline" onClick={() => void baixarMeusDados()} disabled={exportando}>
+              {exportando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Download className="h-4 w-4" />}
+              Baixar meus dados
+            </Button>
+          </div>
+          <Separator />
+          <div className="space-y-3">
+            <div>
+              <p className="text-sm font-medium text-destructive">Apagar minha conta</p>
+              <p className="text-xs text-muted-foreground">
+                Remove seus dados do app (perfil, treinos, execu??es, medidas e prefer?ncias). Esta a??o n?o pode ser desfeita.
+                A conta de autentica??o (e-mail) pode permanecer no provedor; entre em contato para exclus?o completa se necess?rio.
+              </p>
+            </div>
+            <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
+              <div className="space-y-1.5">
+                <Label htmlFor="confirmar-apagar">Digite APAGAR para confirmar</Label>
+                <Input id="confirmar-apagar" value={confirmacaoApagar} onChange={(e) => setConfirmacaoApagar(e.target.value)} placeholder="APAGAR" className="sm:w-48" />
+              </div>
+              <Button variant="destructive" onClick={() => void apagarMinhaConta()} disabled={apagando || confirmacaoApagar !== 'APAGAR'}>
+                {apagando ? <Loader2 className="h-4 w-4 animate-spin" /> : <Trash2 className="h-4 w-4" />}
+                Apagar minha conta
+              </Button>
+            </div>
+          </div>
         </CardContent>
       </Card>
     </div>

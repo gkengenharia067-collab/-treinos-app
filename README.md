@@ -39,6 +39,7 @@ src/
    - `supabase/migrations/0011_mais_exercicios_por_grupo.sql` (idempotente)
    - `supabase/migrations/0012_termos.sql` (idempotente)
    - `supabase/migrations/0013_roles_admin.sql` (idempotente)
+   - `supabase/migrations/0014_apagar_conta.sql` (idempotente)
 
    (ou use o CLI: `supabase db push` com os arquivos em `supabase/migrations`)
 
@@ -90,6 +91,12 @@ Rotas públicas no app:
 - `/aviso-saude` — Aviso de Saúde (versão 1.0)
 
 O aceite (data/hora + versão) é registrado no cadastro (`usuario.termos_aceitos_em`, `usuario.versao_termos`, `usuario.privacidade_aceita_em`).
+
+## Privacidade e dados (LGPD)
+
+- Em **Perfil → Privacidade e dados**, o usuário pode **exportar** seus dados (JSON) e **apagar** a conta.
+- A exclusão remove os dados do app no banco (`execucao`, `medida`, `dobra_cutanea`, `sessao_exercicio`, `sessao_treino`, `treino`, `preferencia_treino`, `exercicio_sugestao`, `usuario`) via RPC `apagar_minha_conta()`.
+- **Limitação:** sem chave `service_role` no backend, a RPC não remove o usuário do **Supabase Auth** (`auth.users`). O app faz sign-out e os dados pessoais ficam apagados; para exclusão completa do registro de autenticação, usar o painel do Supabase ou uma função server-side com service role.
 
 ## Redefinição de senha (Supabase Auth)
 
